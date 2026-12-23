@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas>
+    <Texture>textures/atlas</Texture>
+    <Regions>
+        <Region name="player-ball" x="0" y="0" width="6" height="6" />
+        <Region name="player-paddle" x="8" y="0" width="32" height="6" />
+        <Region name="brick" x="40" y="0" width="20" height="8" />
+        <Region name="stone-brick" x="64" y="0" width="20" height="8" />
+    </Regions>
+</TextureAtlas>
