@@ -28,3 +28,6 @@
 /processorParam:TextureFormat=Color
 /build:textures/atlas.png
 
+#begin textures/tilemap-definition.xml
+/copy:textures/tilemap-definition.xml
+

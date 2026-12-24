@@ -46,17 +46,14 @@ public class Player
         float playerSpeed
     )
     {
-        float paddleX = (roomBounds.Width * 0.5f) - (Paddle.Sprite.Width * 0.5f);
-        float paddleY = roomBounds.Height * 0.8f;
+        Paddle.Position.X = (roomBounds.Width * 0.5f) +
+                            (Paddle.Sprite.Width * 0.5f);
+        Paddle.Position.Y = roomBounds.Height;
 
-        float ballX = (roomBounds.Width * 0.5f) - (Ball.Sprite.Width * 0.5f);
-        float ballY = (roomBounds.Height * 0.8f) - Paddle.Sprite.Height;
-
-        Paddle.Position.X = paddleX;
-        Paddle.Position.Y = paddleY;
-
-        Ball.Direction.X = ballX;
-        Ball.Direction.Y = ballY;
+        Ball.Direction.X = (roomBounds.Width * 0.5f) -
+                            (Ball.Sprite.Width * 0.5f) +
+                            Paddle.Sprite.Width;
+        Ball.Direction.Y = roomBounds.Height - Paddle.Sprite.Height;
 
         Speed = playerSpeed;
 
