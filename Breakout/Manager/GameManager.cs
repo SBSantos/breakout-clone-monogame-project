@@ -7,10 +7,12 @@ using GameLib.Graphics;
 
 namespace Breakout.Manager;
 
-enum GameState
+public enum GameState
 {
     Victory,
+    Serving,
     Playing,
+    Paused,
     Defeat
 }
 
@@ -24,21 +26,21 @@ public class GameManager : Scene
 
     private Tilemap _tilemap;
 
+    private GameState _gameState;
+
     public override void Initialize()
     {
         base.Initialize();
 
         Core.ExitOnEscape = false;
 
-        Rectangle screenBounds = Core.GraphicsDevice
-                                     .PresentationParameters
-                                     .Bounds;
+        _roomBounds = Core.GraphicsDevice
+                          .PresentationParameters
+                          .Bounds;
 
-        _roomBounds = new(
-            (int)_tilemap.TileWidth,
-            (int)_tilemap.TileHeight,
-            screenBounds.Width - ((int)_tilemap.TileWidth * 2),
-            screenBounds.Height - ((int)_tilemap.TileWidth * 2)
+        _roomBounds.Inflate(
+            -_tilemap.TileWidth * 5,
+            0f
         );
 
         InitializeGame();
@@ -46,12 +48,22 @@ public class GameManager : Scene
 
     private void InitializeGame()
     {
-        _player.Initialize(_roomBounds, 150f);
+        Vector2 playerPos = new(
+            _roomBounds.Width - _player.Paddle.Sprite.Width,
+            _roomBounds.Height - (_tilemap.TileHeight * 2)
+        );
+
+        _player.Initialize(playerPos, 150f);
+
+        _gameState = GameState.Serving;
     }
 
     public override void LoadContent()
     {
-        TextureAtlas atlas = TextureAtlas.FromFile(Core.Content, "textures/atlas-definition.xml");
+        TextureAtlas atlas = TextureAtlas.FromFile(
+            Core.Content,
+            "textures/atlas-definition.xml"
+        );
 
         Sprite paddleSprite = atlas.CreateSprite("player-paddle");
         Sprite ballSprite = atlas.CreateSprite("player-ball");
@@ -61,14 +73,19 @@ public class GameManager : Scene
 
         _player = new(paddle, ball);
 
-        _tilemap = Tilemap.FromFile(Core.Content, "textures/tilemap-definition.xml");
+        _tilemap = Tilemap.FromFile(
+            Core.Content,
+            "textures/tilemap-definition.xml"
+        );
     }
 
     public override void Update(GameTime gameTime)
     {
         _deltaT = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        _player.Update(_deltaT);
+        _player.Update(_deltaT, _gameState);
+
+        CheckCollisions();
     }
 
     public override void Draw(GameTime gameTime)
@@ -81,5 +98,33 @@ public class GameManager : Scene
         _player.Draw();
 
         Core.SpriteBatch.End();
+    }
+
+    private void CheckCollisions()
+    {
+        Rectangle paddle = _player.Paddle.GetHitbox();
+
+        if (paddle.Right > _roomBounds.Right)
+        {
+            if (_gameState == GameState.Serving)
+            {
+                _player.Ball.Direction.X = _roomBounds.Right
+                                            - (paddle.Width * 0.5f)
+                                            - (_player.Ball.Sprite.Width * 0.5f);
+            }
+
+            _player.Paddle.Position.X = _roomBounds.Right - paddle.Width;
+        }
+        else if (paddle.Left < _roomBounds.Left)
+        {
+            if (_gameState == GameState.Serving)
+            {
+                _player.Ball.Direction.X = _roomBounds.Left
+                                            + (paddle.Width * 0.5f)
+                                            - (_player.Ball.Sprite.Width * 0.5f);
+            }
+
+            _player.Paddle.Position.X = _roomBounds.Left;
+        }
     }
 }

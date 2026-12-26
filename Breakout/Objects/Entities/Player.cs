@@ -39,21 +39,18 @@ public class Player
     /// <summary>
     /// Initializes the Player.
     /// </summary>
-    /// <param name="roomBounds">The player initial position based on the room.</param>
+    /// <param name="playerPos">The player initial position.</param>
     /// <param name="playerSpeed">The player speed to be set, both paddle and ball.</param>
     public void Initialize(
-        Rectangle roomBounds,
+        Vector2 playerPos,
         float playerSpeed
     )
     {
-        Paddle.Position.X = (roomBounds.Width * 0.5f) +
-                            (Paddle.Sprite.Width * 0.5f);
-        Paddle.Position.Y = roomBounds.Height;
+        Paddle.Position.X = playerPos.X + (Paddle.Sprite.Width * 0.5f);
+        Paddle.Position.Y = playerPos.Y;
 
-        Ball.Direction.X = (roomBounds.Width * 0.5f) -
-                            (Ball.Sprite.Width * 0.5f) +
-                            Paddle.Sprite.Width;
-        Ball.Direction.Y = roomBounds.Height - Paddle.Sprite.Height;
+        Ball.Direction.X = playerPos.X - (Ball.Sprite.Width * 0.5f) + Paddle.Sprite.Width;
+        Ball.Direction.Y = playerPos.Y - Paddle.Sprite.Height;
 
         Speed = playerSpeed;
 
@@ -64,9 +61,10 @@ public class Player
     /// Updates the Player.
     /// </summary>
     /// <param name="dt">Delta Time.</param>
-    public void Update(float dt)
+    /// <param name="gameState">A specific state of the game</param>
+    public void Update(float dt, GameState gameState)
     {
-        PlayerInput(dt);
+        PlayerInput(dt, gameState);
     }
 
     /// <summary>
@@ -82,18 +80,27 @@ public class Player
     /// Handles the input of the paddle object.
     /// </summary>
     /// <param name="dt">Delta Time</param>
-    private void PlayerInput(float dt)
+    /// <param name="gameState">A specific state of the game</param>
+    private void PlayerInput(float dt, GameState gameState)
     {
         // No space key pressed yet to release the ball.
         if (Controller.MoveLeft())
         {
             Paddle.Position.X -= Speed * dt;
-            Ball.Direction.X -= Speed * dt;
+
+            if (gameState == GameState.Serving)
+            {
+                Ball.Direction.X -= Speed * dt;
+            }
         }
         else if (Controller.MoveRight())
         {
             Paddle.Position.X += Speed * dt;
-            Ball.Direction.X += Speed * dt;
+
+            if (gameState == GameState.Serving)
+            {
+                Ball.Direction.X += Speed * dt;
+            }
         }
     }
 }
