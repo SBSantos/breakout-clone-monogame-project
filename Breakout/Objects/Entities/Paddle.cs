@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System;
+using Microsoft.Xna.Framework;
 using GameLib;
 using GameLib.Graphics;
 
@@ -15,6 +16,16 @@ public class Paddle : Entity
     /// The paddle position.
     /// </summary>
     public Vector2 Position;
+
+    /// <summary>
+    /// The paddle speed.
+    /// </summary>
+    public float Speed;
+
+    /// <summary>
+    /// Check if the paddle is moving or not within a small margin.
+    /// </summary>
+    public bool IsMoving => Math.Abs(Position.X) > 0.01f;
 
     /// <summary>
     /// Create a new paddle using a specific sprite.

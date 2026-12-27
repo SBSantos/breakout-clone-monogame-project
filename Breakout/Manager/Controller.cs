@@ -25,4 +25,10 @@ public static class Controller
                GamePad.IsButtonDown(Buttons.DPadRight) ||
                GamePad.IsButtonDown(Buttons.LeftThumbstickRight);
     }
+
+    public static bool Serve()
+    {
+        return Keyboard.WasKeyJustPressed(Keys.Space) ||
+               GamePad.WasButtonJustPressed(Buttons.A);
+    }
 }

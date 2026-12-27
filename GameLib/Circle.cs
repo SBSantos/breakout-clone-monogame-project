@@ -147,7 +147,7 @@ public readonly struct Circle : IEquatable<Circle>
     /// <param name="lhs">The circle on the left hand side of the equality operator.</param>
     /// <param name="rhs">The circle on the right hand side of the equality operator.</param>
     /// <returns>true if the two circles are equal; otherwise, false.</returns>
-    public static bool operator ==(Circle lhs, Circle rhs) =>
+    public static bool operator == (Circle lhs, Circle rhs) =>
         lhs.Equals(rhs);
 
     /// <summary>

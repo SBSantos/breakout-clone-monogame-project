@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Breakout.Objects.Entities;
 using GameLib;
@@ -53,7 +54,7 @@ public class GameManager : Scene
             _roomBounds.Height - (_tilemap.TileHeight * 2)
         );
 
-        _player.Initialize(playerPos, 150f);
+        _player.Initialize(playerPos, 150f, 180f);
 
         _gameState = GameState.Serving;
     }
@@ -83,7 +84,7 @@ public class GameManager : Scene
     {
         _deltaT = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        _player.Update(_deltaT, _gameState);
+        _player.Update(_deltaT, ref _gameState);
 
         CheckCollisions();
     }
@@ -103,12 +104,16 @@ public class GameManager : Scene
     private void CheckCollisions()
     {
         Rectangle paddle = _player.Paddle.GetHitbox();
+        Circle ball = _player.Ball.GetHitbox();
 
+        bool overlapX, overlapY;
+
+        // Paddle x Room
         if (paddle.Right > _roomBounds.Right)
         {
             if (_gameState == GameState.Serving)
             {
-                _player.Ball.Direction.X = _roomBounds.Right
+                _player.Ball.Position.X = _roomBounds.Right
                                             - (paddle.Width * 0.5f)
                                             - (_player.Ball.Sprite.Width * 0.5f);
             }
@@ -119,12 +124,57 @@ public class GameManager : Scene
         {
             if (_gameState == GameState.Serving)
             {
-                _player.Ball.Direction.X = _roomBounds.Left
+                _player.Ball.Position.X = _roomBounds.Left
                                             + (paddle.Width * 0.5f)
                                             - (_player.Ball.Sprite.Width * 0.5f);
             }
 
             _player.Paddle.Position.X = _roomBounds.Left;
+        }
+
+        // Ball x Room
+        if (ball.Top < _roomBounds.Top)
+        {
+            _player.Ball.Ricochet(Vector2.UnitY);
+        }
+
+        if (ball.Right > _roomBounds.Right)
+        {
+            _player.Ball.Ricochet(-Vector2.UnitX);
+        }
+        else if (ball.Left < _roomBounds.Left)
+        {
+            _player.Ball.Ricochet(Vector2.UnitX);
+        }
+
+        // Ball x Paddle
+        // It kinda does it's job, TODO: Improve later.
+        overlapX = _player.Ball.Position.X > paddle.Left &&
+                   _player.Ball.Position.X < paddle.Right;
+
+        overlapY = _player.Ball.Position.Y > paddle.Top &&
+                   _player.Ball.Position.Y < paddle.Bottom;
+
+        if (_player.Ball.PreviousPosition.Y <= paddle.Top &&
+            _player.Ball.Position.Y >= paddle.Top &&
+            overlapX && _player.Ball.Velocity.Y > 0)
+        {
+            _player.Ball.Position.Y = paddle.Top - ball.Radius;
+            _player.Ball.Ricochet(-Vector2.UnitY);
+        }
+        else if (_player.Ball.PreviousPosition.X <= paddle.Left &&
+                 _player.Ball.Position.X >= paddle.Left &&
+                 overlapY && _player.Ball.Velocity.X > 0)
+        {
+            _player.Ball.Position.X = paddle.Left - ball.Radius;
+            _player.Ball.Ricochet(-Vector2.UnitX);
+        }
+        else if (_player.Ball.PreviousPosition.X >= paddle.Right &&
+                 _player.Ball.Position.X <= paddle.Right &&
+                 overlapY && _player.Ball.Velocity.X < 0)
+        {
+            _player.Ball.Position.X = paddle.Right + ball.Radius;
+            _player.Ball.Ricochet(Vector2.UnitX);
         }
     }
 }
